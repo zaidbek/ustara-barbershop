@@ -14,7 +14,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // ---------- Настройки ----------
 // На Render порт и пароль задаются через переменные окружения (Environment).
 const PORT = process.env.PORT || 3000;
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'barber2026'; // ← смените пароль в Render → Environment
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'change-me'; // задайте ADMIN_PASSWORD в Render → Environment (и локально при желании)
 const SITE_DIR = path.join(__dirname, '..');  // папка с index.html
 const DB_FILE = path.join(__dirname, 'bookings.json');
 
