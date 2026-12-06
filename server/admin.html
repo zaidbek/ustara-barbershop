@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>USTARA — админ-панель</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@700;800&display=swap">
+  <style>
+    :root{--bg:#1a1816;--card:#232019;--line:#34302b;--ink:#ece8e2;--soft:#9a9289;--gold:#d9b77e;}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:16px}
+    .wrap{max-width:1100px;margin:0 auto;padding:32px 20px 80px}
+    h1{font-family:"Inter Tight",sans-serif;font-weight:800;font-size:34px;text-transform:uppercase;letter-spacing:-.02em;margin:0}
+    .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}
+    .stats{display:flex;gap:10px;flex-wrap:wrap}
+    .chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:14px}
+    .chip b{color:var(--gold)}
+    button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;transition:.15s}
+    button:hover{border-color:var(--gold)}
+    .btn-gold{background:var(--gold);color:#1a1816;border:0;font-weight:600}
+    /* Логин */
+    .login{max-width:360px;margin:12vh auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:32px;text-align:center}
+    .login h1{font-size:26px;margin-bottom:8px}
+    .login p{color:var(--soft);margin:0 0 20px;font-size:14px}
+    .login input{width:100%;min-height:48px;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:#2e2a24;color:var(--ink);font-size:16px;margin-bottom:14px}
+    .login button{width:100%;min-height:48px}
+    .err{color:#e2886f;font-size:14px;min-height:20px;margin-bottom:10px}
+    /* Таблица */
+    table{width:100%;border-collapse:collapse;font-size:15px}
+    th,td{text-align:left;padding:14px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+    th{color:var(--soft);font-weight:500;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+    td b{font-weight:600}
+    td .ph{color:var(--gold)}
+    .st{display:inline-block;padding:4px 12px;border-radius:999px;font-size:13px;border:1px solid var(--line)}
+    .st.new{background:#3a3220;color:#f0d29a;border-color:#6b5a2e}
+    .st.called{background:#20323a;color:#9ad2e0;border-color:#2e5a6b}
+    .st.done{background:#223a26;color:#9ad2a0;border-color:#2e6b3a}
+    .row-actions{display:flex;gap:6px;flex-wrap:wrap}
+    .row-actions button{padding:6px 10px;font-size:13px}
+    .del{color:#e2886f;border-color:#5a2e2e}
+    .empty{text-align:center;color:var(--soft);padding:60px 0}
+    .tablebox{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+    .scroll{overflow-x:auto}
+    .muted{color:var(--soft);font-size:13px}
+    @media(max-width:640px){th:nth-child(4),td:nth-child(4){display:none}}
+  </style>
+</head>
+<body>
+
+  <!-- Экран входа -->
+  <div class="login" id="login">
+    <h1>USTARA</h1>
+    <p>Админ-панель. Введите пароль.</p>
+    <div class="err" id="loginErr"></div>
+    <input id="pass" type="password" placeholder="Пароль" autocomplete="current-password">
+    <button class="btn-gold" id="enter">Войти</button>
+  </div>
+
+  <!-- Панель -->
+  <div class="wrap" id="panel" hidden>
+    <div class="top">
+      <h1>Заявки клиентов</h1>
+      <div class="stats" id="stats"></div>
+      <div style="display:flex;gap:8px">
+        <button id="refresh">Обновить</button>
+        <button id="logout">Выйти</button>
+      </div>
+    </div>
+    <div class="tablebox">
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr><th>Клиент</th><th>Телефон</th><th>Услуга</th><th>Дата визита</th><th>Создана</th><th>Статус</th><th>Действия</th></tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="empty" hidden>Пока заявок нет.</div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let KEY = sessionStorage.getItem('adminKey') || '';
+
+    async function api(url, opts = {}) {
+      const res = await fetch(url, { ...opts, headers: { 'Content-Type': 'application/json', 'x-admin-key': KEY, ...(opts.headers || {}) } });
+      if (res.status === 401) { logout(); throw new Error('401'); }
+      return res.json();
+    }
+
+    function statusLabel(s){ return s==='new'?'Новая':s==='called'?'Перезвонили':'Завершена'; }
+    function fmt(iso){ const d=new Date(iso); return d.toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); }
+
+    async function load() {
+      let list;
+      try { list = await api('/api/bookings'); } catch { return; }
+      const rows = $('rows'); rows.innerHTML = '';
+      $('empty').hidden = list.length > 0;
+
+      const counts = { new:0, called:0, done:0 };
+      list.forEach(b => counts[b.status]++);
+      $('stats').innerHTML =
+        '<span class="chip">Всего <b>'+list.length+'</b></span>'+
+        '<span class="chip">Новых <b>'+counts.new+'</b></span>'+
+        '<span class="chip">Завершено <b>'+counts.done+'</b></span>';
+
+      for (const b of list) {
+        const tr = document.createElement('tr');
+        tr.innerHTML =
+          '<td><b>'+esc(b.name)+'</b></td>'+
+          '<td><a class="ph" href="tel:'+esc(b.phone)+'">'+esc(b.phone)+'</a></td>'+
+          '<td>'+esc(b.service||'—')+'</td>'+
+          '<td>'+esc(b.date||'—')+'</td>'+
+          '<td class="muted">'+fmt(b.createdAt)+'</td>'+
+          '<td><span class="st '+b.status+'">'+statusLabel(b.status)+'</span></td>'+
+          '<td><div class="row-actions">'+
+            (b.status!=='called'?'<button data-act="called" data-id="'+b.id+'">Перезвонил</button>':'')+
+            (b.status!=='done'?'<button data-act="done" data-id="'+b.id+'">Завершить</button>':'')+
+            '<button class="del" data-act="del" data-id="'+b.id+'">Удалить</button>'+
+          '</div></td>';
+        rows.appendChild(tr);
+      }
+    }
+    function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+    $('rows').addEventListener('click', async (e) => {
+      const btn = e.target.closest('button'); if (!btn) return;
+      const { act, id } = btn.dataset;
+      if (act === 'del') { if (!confirm('Удалить заявку?')) return; await api('/api/bookings/'+id, { method:'DELETE' }); }
+      else { await api('/api/bookings/'+id, { method:'PATCH', body: JSON.stringify({ status: act }) }); }
+      load();
+    });
+
+    function show(authed){ $('login').hidden = authed; $('panel').hidden = !authed; }
+    function logout(){ KEY=''; sessionStorage.removeItem('adminKey'); show(false); }
+    $('logout').onclick = logout;
+    $('refresh').onclick = load;
+
+    $('enter').onclick = enter;
+    $('pass').addEventListener('keydown', e => { if (e.key==='Enter') enter(); });
+    async function enter() {
+      KEY = $('pass').value;
+      const res = await fetch('/api/bookings', { headers: { 'x-admin-key': KEY } });
+      if (res.ok) { sessionStorage.setItem('adminKey', KEY); show(true); load(); }
+      else { $('loginErr').textContent = 'Неверный пароль'; }
+    }
+
+    // автologin, если уже заходили
+    if (KEY) { fetch('/api/bookings', { headers:{'x-admin-key':KEY} }).then(r => { if(r.ok){ show(true); load(); } else show(false); }); }
+    else show(false);
+  </script>
+</body>
+</html>

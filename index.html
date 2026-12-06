@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>USTARA Barbershop — твой стиль начинается сверху</title>
+  <meta name="description" content="Мужской барбершоп USTARA: стрижки, борода, бритьё опасной бритвой. Онлайн-запись.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@700;800;900&family=Unbounded:wght@500;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+
+  <!-- ШАПКА -->
+  <header class="header">
+    <a href="#top" class="logo" aria-label="USTARA — на главную">ustara</a>
+    <nav class="nav" aria-label="Главное меню">
+      <a href="#uslugi" class="pill">Услуги</a>
+      <a href="#mastera" class="pill">Мастера</a>
+      <a href="#zapis" class="pill pill--dark">Записаться</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 3D-ОБЛЁТ: секция высотой 500vh, внутри «липкая» сцена на весь экран -->
+    <section id="top" class="orbit" aria-label="Облёт 360°">
+      <div class="stage">
+
+        <!-- Огромные буквы на фоне, едут при скролле -->
+        <div class="ghost" aria-hidden="true">
+          <span class="ghost__row" data-ghost="1">ustara ustara</span>
+          <span class="ghost__row" data-ghost="-1">barber barber</span>
+        </div>
+
+        <canvas id="scene" aria-hidden="true"></canvas>
+
+        <!-- Режим «видео 360»: кадры ролика рисуются сюда (включается сам, если есть assets/frames/) -->
+        <div class="frames" id="framesBox" aria-hidden="true"><canvas id="frames"></canvas></div>
+
+        <div class="loader" id="loader" role="status">
+          <span>Загрузка модели</span>
+          <span id="loaderPct">0%</span>
+        </div>
+
+        <!-- Круглый бейдж слева сверху -->
+        <a href="#zapis" class="badge-small">
+          <span class="badge-small__dot" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 17 17 7M8 7h9v9"/></svg>
+          </span>
+          <span>Запись<br>онлайн</span>
+        </a>
+
+        <!-- Круг-счётчик угла справа -->
+        <div class="dial" aria-hidden="true">
+          <svg class="dial__ring" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="46" />
+            <circle id="dialProgress" cx="50" cy="50" r="46" />
+          </svg>
+          <div class="dial__inner">
+            <span id="dialDeg">0°</span>
+            <small>облёт</small>
+          </div>
+        </div>
+
+        <!-- Главы: показываются по очереди в зависимости от угла -->
+        <div class="chapter chapter--hero is-active" data-chapter="0">
+          <span class="pill pill--static">Твоя голова заслуживает лучшего</span>
+          <h1 class="hero-title">Твой стиль<br>начинается<br>сверху</h1>
+        </div>
+
+        <div class="chapter chapter--side" data-chapter="1">
+          <span class="chapter__num">01 / Верх</span>
+          <h2 class="chapter__title">Текстура<br>и чёлка</h2>
+          <p>Текстурный кроп с рваной чёлкой — объём сверху и чёткая линия у лба.</p>
+        </div>
+
+        <div class="chapter chapter--side" data-chapter="2">
+          <span class="chapter__num">02 / Виски</span>
+          <h2 class="chapter__title">Чистый<br>фейд</h2>
+          <p>Плавный переход от кожи к волосам без ступенек, ровная линия у виска и за ухом.</p>
+        </div>
+
+        <div class="chapter chapter--side" data-chapter="3">
+          <span class="chapter__num">03 / Затылок</span>
+          <h2 class="chapter__title">Вы его<br>не видите.<br>Видят все.</h2>
+          <p>Затылок и шея — то, по чему сразу понятно, где вас стригли. Мы проверяем его в зеркало вместе с вами.</p>
+        </div>
+
+        <div class="chapter chapter--cta" data-chapter="4">
+          <h2 class="hero-title">360° внимания<br>к каждой<br>детали</h2>
+          <a href="#zapis" class="btn">Записаться на стрижку</a>
+        </div>
+
+        <p class="stage__note">Мужской барбершоп в [ГОРОД].<br>Стрижки, борода и бритьё —<br>по записи, без очередей.</p>
+
+        <div class="scroll-hint" aria-hidden="true">
+          <span>Листайте</span>
+          <span class="scroll-hint__line"></span>
+        </div>
+
+        <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+      </div>
+    </section>
+
+    <!-- УСЛУГИ -->
+    <section id="uslugi" class="section">
+      <div class="container">
+        <div class="section__head">
+          <span class="pill pill--static">Прайс</span>
+          <h2 class="section__title">Услуги и цены</h2>
+        </div>
+        <ul class="price">
+          <li><div><b>Мужская стрижка</b><small>Мытьё, стрижка, укладка</small></div><span>[ЦЕНА] сум</span></li>
+          <li><div><b>Стрижка машинкой</b><small>Одна или несколько насадок</small></div><span>[ЦЕНА] сум</span></li>
+          <li><div><b>Моделирование бороды</b><small>Форма, контур, уход маслом</small></div><span>[ЦЕНА] сум</span></li>
+          <li><div><b>Стрижка + борода</b><small>Комплекс</small></div><span>[ЦЕНА] сум</span></li>
+          <li><div><b>Бритьё опасной бритвой</b><small>Горячее полотенце, уход</small></div><span>[ЦЕНА] сум</span></li>
+          <li><div><b>Детская стрижка</b><small>До 12 лет</small></div><span>[ЦЕНА] сум</span></li>
+          <li><div><b>Камуфляж седины</b><small>Тонирование волос или бороды</small></div><span>[ЦЕНА] сум</span></li>
+          <li><div><b>Укладка</b><small>Средства для стайлинга</small></div><span>[ЦЕНА] сум</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- МАСТЕРА -->
+    <section id="mastera" class="section section--dark">
+      <div class="container">
+        <div class="section__head">
+          <span class="pill pill--static pill--light">Команда</span>
+          <h2 class="section__title">Наши мастера</h2>
+        </div>
+        <div class="masters">
+          <article class="master">
+            <div class="master__photo">Фото мастера</div>
+            <h3>[Имя мастера]</h3>
+            <span>Топ-барбер</span>
+            <p>Классические и текстурные стрижки, фейды.</p>
+          </article>
+          <article class="master">
+            <div class="master__photo">Фото мастера</div>
+            <h3>[Имя мастера]</h3>
+            <span>Барбер</span>
+            <p>Борода и бритьё опасной бритвой.</p>
+          </article>
+          <article class="master">
+            <div class="master__photo">Фото мастера</div>
+            <h3>[Имя мастера]</h3>
+            <span>Барбер</span>
+            <p>Модные и детские стрижки.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ЗАПИСЬ -->
+    <section id="zapis" class="section">
+      <div class="container booking">
+        <div class="booking__text">
+          <span class="pill pill--static">Онлайн-запись</span>
+          <h2 class="section__title">Запишитесь<br>за минуту</h2>
+          <p>Оставьте имя и телефон — администратор перезвонит и подтвердит время. Или позвоните: <a href="tel:+000000000">[ТЕЛЕФОН]</a></p>
+        </div>
+
+        <form class="form" id="bookingForm" novalidate>
+          <div class="field">
+            <label for="f-name">Ваше имя</label>
+            <input id="f-name" name="name" autocomplete="name" required>
+            <span class="field__error" id="err-name"></span>
+          </div>
+          <div class="field">
+            <label for="f-phone">Телефон</label>
+            <input id="f-phone" name="phone" type="tel" autocomplete="tel" placeholder="+998 __ ___ __ __" required>
+            <span class="field__error" id="err-phone"></span>
+          </div>
+          <div class="form__row">
+            <div class="field">
+              <label for="f-service">Услуга</label>
+              <select id="f-service" name="service">
+                <option>Мужская стрижка</option>
+                <option>Стрижка машинкой</option>
+                <option>Моделирование бороды</option>
+                <option>Стрижка + борода</option>
+                <option>Бритьё опасной бритвой</option>
+                <option>Детская стрижка</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-date">Дата</label>
+              <input id="f-date" name="date" type="date">
+            </div>
+          </div>
+          <button type="submit" class="btn btn--full">Отправить заявку</button>
+          <p class="form__hint">Нажимая кнопку, вы соглашаетесь на обработку персональных данных.</p>
+        </form>
+
+        <div class="form-done" id="formDone" hidden role="status">
+          <h3>Заявка отправлена</h3>
+          <p>Мы перезвоним, чтобы подтвердить время.</p>
+          <button type="button" class="pill" id="formAgain">Записать ещё одного</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- КОНТАКТЫ -->
+    <section id="kontakty" class="section section--line">
+      <div class="container contacts">
+        <div>
+          <h2 class="section__title">Как нас найти</h2>
+          <dl>
+            <div><dt>Адрес</dt><dd>[АДРЕС, ОРИЕНТИР]</dd></div>
+            <div><dt>Телефон</dt><dd><a href="tel:+000000000">[ТЕЛЕФОН]</a></dd></div>
+            <div><dt>Часы работы</dt><dd>[ЕЖЕДНЕВНО, 10:00–21:00]</dd></div>
+            <div><dt>Соцсети</dt><dd><a href="https://instagram.com">Instagram</a> · <a href="https://t.me">Telegram</a></dd></div>
+          </dl>
+          <a class="btn" style="margin-top:28px" href="https://yandex.uz/maps/org/131117613672/" target="_blank" rel="noopener">Открыть в Яндекс.Картах</a>
+        </div>
+        <div class="map">
+          <iframe
+            title="Барбершоп USTARA на карте"
+            src="https://yandex.uz/map-widget/v1/?ll=69.392530%2C41.362434&z=17&pt=69.392530%2C41.362434%2Cpm2rdm"
+            width="100%" height="100%" frameborder="0" allowfullscreen loading="lazy"></iframe>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>© 2026 USTARA Barbershop</span>
+    <span class="footer__credit">3D-модель головы: Lee Perry-Smith, Infinite Realities, лицензия <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></span>
+  </footer>
+
+  <script>
+    // Браузер не даёт загружать 3D-модель с file:// — подсказываем, как открыть правильно
+    if (location.protocol === 'file:') {
+      document.getElementById('loader').innerHTML =
+        '<span>Откройте сайт через Live Server в VS Code (правый клик по index.html → Open with Live Server).</span>';
+    }
+  </script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "ustara-barbershop-server",
+  "version": "1.0.0",
+  "description": "Бэкенд и админ-панель барбершопа USTARA",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
