@@ -93,18 +93,27 @@ function updateUI(p) {
    Режим 1: видео 360 — кадры меняются по скроллу
    ========================================================= */
 async function initFrames() {
-  const res = await fetch(CONFIG.framesManifest, { cache: 'no-cache' });
-  if (!res.ok) throw new Error('no frames');
-  const m = await res.json();
+  // Источник кадров: папка assets/frames (высокое качество, локально)
+  // или встроенные кадры из js/frames-data.js (компактные, для онлайна).
+  let m, name;
+  try {
+    const res = await fetch(CONFIG.framesManifest, { cache: 'no-cache' });
+    if (!res.ok) throw 0;
+    m = await res.json();
+    const base = CONFIG.framesManifest.replace(/[^/]+$/, '');
+    name = (i) => base + m.pattern.replace('{i}', String(i + 1).padStart(m.pad, '0'));
+  } catch {
+    if (!window.USTARA_FRAMES) throw new Error('no frames');
+    const E = window.USTARA_FRAMES;
+    m = { count: E.frames.length, width: E.width, height: E.height };
+    name = (i) => E.frames[i];
+  }
 
   stage.classList.add('is-video');
   framesBox.style.aspectRatio = `${m.width} / ${m.height}`;
   framesCanvas.width = m.width;
   framesCanvas.height = m.height;
   const ctx = framesCanvas.getContext('2d');
-
-  const base = CONFIG.framesManifest.replace(/[^/]+$/, '');
-  const name = (i) => base + m.pattern.replace('{i}', String(i + 1).padStart(m.pad, '0'));
 
   // Грузим кадры: сначала каждый 8-й (облёт виден сразу), потом остальные
   const images = new Array(m.count);
