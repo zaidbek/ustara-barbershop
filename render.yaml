@@ -1,0 +1,14 @@
+# Render Blueprint — автоматическая настройка веб-сервиса
+# Render прочитает этот файл и сам создаст сервис.
+services:
+  - type: web
+    name: ustara-barbershop
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: npm install
+    startCommand: node server.js
+    autoDeploy: true
+    envVars:
+      - key: ADMIN_PASSWORD
+        sync: false   # задайте значение вручную в Render → Environment
